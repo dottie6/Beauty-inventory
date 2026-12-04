@@ -1,0 +1,12 @@
+{
+    "name": "student/beauty-inventory",
+    "description": "Beauty Inventory - PHP/MySQL inventory management site using the Twig template engine",
+    "type": "project",
+    "require": {
+        "php": ">=7.4",
+        "twig/twig": "^3.0"
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}
