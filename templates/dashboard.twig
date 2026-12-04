@@ -1,0 +1,106 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Welcome, {{ current_user.full_name }}!</h1>
+    <p class="muted">Here's an overview of your beauty inventory.</p>
+
+    <div class="stats">
+        <div class="stat">
+            <span class="stat-label">Total products</span>
+            <span class="stat-value">{{ stats.total_products }}</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Total stock units</span>
+            <span class="stat-value">{{ stats.total_stock }}</span>
+        </div>
+        <a class="stat stat-link" href="products.php?stock=low">
+            <span class="stat-label">Low stock products</span>
+            <span class="stat-value">{{ stats.low_stock }}</span>
+        </a>
+        <div class="stat">
+            <span class="stat-label">Inventory value</span>
+            <span class="stat-value">£{{ stats.inventory_value|number_format(2) }}</span>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>Needs restocking</h2>
+            {% if low_stock_products is empty %}
+                <p class="muted">Nothing is running low.</p>
+            {% else %}
+                <ul class="simple-list">
+                    {% for p in low_stock_products %}
+                        <li>
+                            <a href="view_product.php?id={{ p.id }}">{{ p.product_name }}</a>
+                            <span class="muted">{{ p.brand }}</span>
+                            <span class="badge {{ p.quantity == 0 ? 'badge-out' : 'badge-low' }}">
+                                {{ p.quantity == 0 ? 'Out of stock' : p.quantity ~ ' left' }}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <a href="products.php?stock=low&amp;sort=stock_asc">See all low-stock products →</a>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>By category</h2>
+            {% if category_totals is empty %}
+                <p class="muted">No products yet.</p>
+            {% else %}
+                <table class="table compact">
+                    <thead>
+                        <tr><th>Category</th><th class="num">Products</th><th class="num">Units</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for row in category_totals %}
+                            <tr>
+                                <td><a href="products.php?category={{ row.category|url_encode }}">{{ row.category }}</a></td>
+                                <td class="num">{{ row.products }}</td>
+                                <td class="num">{{ row.units }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="card">
+        <h2>Recently added</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th class="num">Quantity</th>
+                        <th class="num">Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in recent_products %}
+                        <tr>
+                            <td><a href="view_product.php?id={{ p.id }}">{{ p.product_name }}</a></td>
+                            <td>{{ p.brand }}</td>
+                            <td>{{ p.category }}</td>
+                            <td class="num {{ p.quantity <= low_stock ? 'low-stock' }}">{{ p.quantity }}</td>
+                            <td class="num">£{{ p.price|number_format(2) }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="muted">No products have been added yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="actions">
+        <a class="btn" href="products.php">View &amp; search products</a>
+        <a class="btn btn-secondary" href="add_product.php">Add a new product</a>
+    </div>
+{% endblock %}

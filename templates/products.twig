@@ -1,0 +1,120 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Products{% endblock %}
+{% block main_class %}container wide{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h1 class="page-title">Products</h1>
+        <a class="btn" href="add_product.php">+ Add product</a>
+    </div>
+
+    <section class="card">
+        <h2>Search products</h2>
+        <p class="muted small">Combine any of the filters below. Results update as you type.</p>
+
+        {# Works as a normal GET form without JavaScript; products.js upgrades it to live Ajax search. #}
+        <form id="search-form" class="search-form" method="get" action="products.php" role="search">
+            <div class="field">
+                <label for="search-name">Product name</label>
+                <input type="search" id="search-name" name="product_name" maxlength="150"
+                       value="{{ filters.product_name }}" placeholder="e.g. serum"
+                       list="name-suggestions" data-autocomplete="product_name" autocomplete="off">
+                <datalist id="name-suggestions"></datalist>
+            </div>
+
+            <div class="field">
+                <label for="search-brand">Brand</label>
+                <input type="search" id="search-brand" name="brand" maxlength="100"
+                       value="{{ filters.brand }}" placeholder="e.g. The Ordinary"
+                       list="brand-suggestions" data-autocomplete="brand" autocomplete="off">
+                <datalist id="brand-suggestions"></datalist>
+            </div>
+
+            <div class="field">
+                <label for="search-category">Category</label>
+                <select id="search-category" name="category">
+                    <option value="">All categories</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="search-min-price">Min price (£)</label>
+                <input type="number" id="search-min-price" name="min_price" min="0" step="0.01"
+                       value="{{ filters.min_price }}" placeholder="0.00">
+            </div>
+
+            <div class="field">
+                <label for="search-max-price">Max price (£)</label>
+                <input type="number" id="search-max-price" name="max_price" min="0" step="0.01"
+                       value="{{ filters.max_price }}" placeholder="Any">
+            </div>
+
+            <div class="field">
+                <label for="search-stock">Stock</label>
+                <select id="search-stock" name="stock">
+                    <option value="">Any stock level</option>
+                    {% for key, label in stock_filters %}
+                        <option value="{{ key }}" {% if filters.stock == key %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="search-sort">Sort by</label>
+                <select id="search-sort" name="sort">
+                    {% for key, option in sort_options %}
+                        <option value="{{ key }}" {% if filters.sort == key %}selected{% endif %}>{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field field-buttons">
+                <button type="submit" class="btn">Search</button>
+                <a href="products.php" id="clear-search" class="btn btn-secondary">Clear</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <p class="result-count" aria-live="polite">
+            <span id="result-count">{{ products|length }}</span> product(s) found
+            <span id="search-status" class="muted small" hidden>Searching…</span>
+        </p>
+
+        <div id="search-error" class="alert alert-error" role="alert" hidden>
+            Sorry, the search could not be completed. Please try again.
+        </div>
+
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="num">ID</th>
+                        <th>Product name</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th class="num">Price</th>
+                        <th class="num">Quantity</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="product-rows">
+                    {% include 'partials/product_rows.twig' %}
+                </tbody>
+            </table>
+        </div>
+
+        <p id="empty-message" class="empty" {% if products is not empty %}hidden{% endif %}>
+            No products match your search. Try removing a filter.
+        </p>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="assets/js/products.js"></script>
+{% endblock %}

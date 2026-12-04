@@ -1,0 +1,54 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ product.product_name }}{% endblock %}
+
+{% block content %}
+    <p><a href="products.php">← Back to products</a></p>
+
+    <section class="card">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">{{ product.product_name }}</h1>
+                <p class="muted">{{ product.brand }} · {{ product.category }}</p>
+            </div>
+            <div class="row-actions">
+                <a class="btn" href="edit_product.php?id={{ product.id }}">Edit</a>
+                <form method="post" action="delete_product.php"
+                      data-confirm="Are you sure you want to delete &quot;{{ product.product_name }}&quot;? This cannot be undone.">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="id" value="{{ product.id }}">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+
+        <dl class="details">
+            <dt>Product ID</dt>
+            <dd>{{ product.id }}</dd>
+
+            <dt>Price</dt>
+            <dd>£{{ product.price|number_format(2) }}</dd>
+
+            <dt>Stock</dt>
+            <dd>
+                {{ product.quantity }} unit(s)
+                {% if product.quantity == 0 %}
+                    <span class="badge badge-out">Out of stock</span>
+                {% elseif product.quantity <= low_stock %}
+                    <span class="badge badge-low">Low stock</span>
+                {% endif %}
+            </dd>
+
+            <dt>Stock value</dt>
+            <dd>£{{ (product.price * product.quantity)|number_format(2) }}</dd>
+
+            <dt>Description</dt>
+            <dd class="pre-line">{{ product.description ?: '—' }}</dd>
+        </dl>
+    </section>
+
+    <p>
+        <a href="products.php?brand={{ product.brand|url_encode }}">More from {{ product.brand }}</a> ·
+        <a href="products.php?category={{ product.category|url_encode }}">More {{ product.category }}</a>
+    </p>
+{% endblock %}

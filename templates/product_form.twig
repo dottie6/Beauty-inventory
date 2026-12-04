@@ -1,0 +1,71 @@
+{% extends 'layout.twig' %}
+{# Shared form for adding (mode = 'add') and editing (mode = 'edit') a product. #}
+
+{% set editing = mode == 'edit' %}
+
+{% block title %}{{ editing ? 'Edit product' : 'Add product' }}{% endblock %}
+{% block main_class %}container medium{% endblock %}
+
+{% block content %}
+    <p><a href="{{ editing ? 'view_product.php?id=' ~ product_id : 'products.php' }}">← Back</a></p>
+
+    <section class="card">
+        <h1 class="page-title">{{ editing ? 'Edit product' : 'Add a new product' }}</h1>
+
+        {% include 'partials/errors.twig' %}
+
+        <form id="product-form" method="post"
+              action="{{ editing ? 'edit_product.php?id=' ~ product_id : 'add_product.php' }}"
+              data-exclude-id="{{ editing ? product_id : 0 }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <label for="product_name">Product name</label>
+            <input type="text" id="product_name" name="product_name" maxlength="150"
+                   value="{{ product.product_name }}" placeholder="e.g. Vitamin C Face Serum"
+                   list="name-suggestions" data-autocomplete="product_name" autocomplete="off" required>
+            <datalist id="name-suggestions"></datalist>
+
+            <label for="brand">Brand</label>
+            <input type="text" id="brand" name="brand" maxlength="100"
+                   value="{{ product.brand }}" placeholder="e.g. The Ordinary"
+                   list="brand-suggestions" data-autocomplete="brand" autocomplete="off" required>
+            <datalist id="brand-suggestions"></datalist>
+
+            {# Filled in by product_form.js (Ajax) #}
+            <div id="duplicate-warning" class="alert alert-warning" role="status" hidden></div>
+
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select a category</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if product.category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+            <p id="category-hint" class="hint" hidden></p>
+
+            <div class="form-row">
+                <div>
+                    <label for="price">Price (£)</label>
+                    <input type="number" id="price" name="price" min="0" step="0.01"
+                           value="{{ product.price }}" placeholder="e.g. 12.99" required>
+                </div>
+                <div>
+                    <label for="quantity">Stock quantity</label>
+                    <input type="number" id="quantity" name="quantity" min="0" step="1"
+                           value="{{ product.quantity }}" placeholder="e.g. 25" required>
+                </div>
+            </div>
+
+            <label for="description">Description <span class="hint">(optional)</span></label>
+            <textarea id="description" name="description" maxlength="2000"
+                      placeholder="Enter a product description...">{{ product.description }}</textarea>
+            <p class="hint"><span id="description-count">{{ product.description|length }}</span> / 2000 characters</p>
+
+            <button type="submit" class="btn btn-block">{{ editing ? 'Save changes' : 'Add product' }}</button>
+        </form>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="assets/js/product_form.js"></script>
+{% endblock %}

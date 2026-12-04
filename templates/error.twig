@@ -1,0 +1,12 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Something went wrong{% endblock %}
+{% block main_class %}container narrow{% endblock %}
+
+{% block content %}
+    <section class="card center">
+        <h1 class="page-title">Oops!</h1>
+        <p>{{ message }}</p>
+        <p><a class="btn" href="{{ current_user ? 'products.php' : 'login.php' }}">Go back</a></p>
+    </section>
+{% endblock %}

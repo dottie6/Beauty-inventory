@@ -1,0 +1,39 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Log in{% endblock %}
+{% block main_class %}container narrow{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <h1 class="page-title center">Beauty Inventory</h1>
+        <p class="center muted">Welcome back! Please log in.</p>
+
+        {% if logged_out %}
+            <div class="alert alert-success" role="status">You have been logged out.</div>
+        {% endif %}
+
+        {% include 'partials/errors.twig' %}
+
+        <form method="post" action="login.php" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" maxlength="150"
+                   value="{{ email }}" autocomplete="email" required autofocus>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   autocomplete="current-password" required>
+
+            <div class="captcha-box">
+                <label for="captcha">Security check: what is {{ captcha_question }}?</label>
+                <input type="text" inputmode="numeric" pattern="[0-9]*" id="captcha" name="captcha"
+                       maxlength="3" autocomplete="off" required>
+            </div>
+
+            <button type="submit" class="btn btn-block">Log in</button>
+        </form>
+
+        <p class="center">Don't have an account? <a href="register.php">Register here</a></p>
+    </section>
+{% endblock %}

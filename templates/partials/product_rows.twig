@@ -1,0 +1,31 @@
+{# Table rows for the product list. Used by products.php and by the Ajax search (search_products.php). #}
+{% for p in products %}
+    <tr>
+        <td class="num">{{ p.id }}</td>
+        <td><a href="view_product.php?id={{ p.id }}">{{ p.product_name }}</a></td>
+        <td>{{ p.brand }}</td>
+        <td>{{ p.category }}</td>
+        <td class="num">£{{ p.price|number_format(2) }}</td>
+        <td class="num">
+            {% if p.quantity == 0 %}
+                <span class="badge badge-out">Out of stock</span>
+            {% elseif p.quantity <= low_stock %}
+                <span class="low-stock">{{ p.quantity }}</span> <span class="badge badge-low">Low</span>
+            {% else %}
+                {{ p.quantity }}
+            {% endif %}
+        </td>
+        <td class="description">
+            {{ p.description|length > 80 ? p.description|slice(0, 80) ~ '…' : p.description }}
+        </td>
+        <td class="row-actions">
+            <a class="btn btn-small" href="edit_product.php?id={{ p.id }}">Edit</a>
+            <form method="post" action="delete_product.php"
+                  data-confirm="Are you sure you want to delete &quot;{{ p.product_name }}&quot;? This cannot be undone.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="id" value="{{ p.id }}">
+                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+            </form>
+        </td>
+    </tr>
+{% endfor %}

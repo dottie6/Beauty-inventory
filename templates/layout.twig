@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} | Beauty Inventory</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+{% if current_user %}
+    <header class="site-header">
+        <a class="logo" href="dashboard.php">Beauty Inventory</a>
+
+        <nav class="site-nav" aria-label="Main">
+            <a href="dashboard.php" {% if current_page == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+            <a href="products.php" {% if current_page in ['products', 'view_product', 'edit_product'] %}aria-current="page"{% endif %}>Products</a>
+            <a href="add_product.php" {% if current_page == 'add_product' %}aria-current="page"{% endif %}>Add product</a>
+
+            <form method="post" action="logout.php" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="link-button">Log out</button>
+            </form>
+        </nav>
+    </header>
+{% endif %}
+
+<main class="{% block main_class %}container{% endblock %}">
+    {% for message in flash|default([]) %}
+        <div class="alert alert-{{ message.type }}" role="status">{{ message.text }}</div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    &copy; {{ "now"|date("Y") }} Beauty Inventory
+    {% if current_user %}· Logged in as {{ current_user.full_name }}{% endif %}
+</footer>
+
+<script src="assets/js/common.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
